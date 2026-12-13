@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة الإقراض – محاكاة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#111;--card2:#1c1c1c;--line:#2a2a2a;--ink:#f5f5f5;--mut:#8b8b8b;--g:#22c55e;--gd:#0a2a16;--red:#ef4444}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.7;display:flex;justify-content:center}
+#app{width:100%;max-width:460px;min-height:100vh;padding:18px}
+h1{font-size:1.6rem}h2{font-size:1.25rem}.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:700;cursor:pointer;background:var(--g);color:#000;font-size:1rem;margin-top:10px;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+label{display:block;margin:12px 0 5px;color:var(--mut);font-size:.9rem}
+input,textarea{width:100%;background:transparent;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--g);outline-offset:1px}
+.admin{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;margin-bottom:26px}
+.admin b{display:block}.logo{font-size:2rem;font-weight:800;margin:10px 0 4px}.logo span{color:var(--g)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{background:none;border:0;color:var(--ink);font-size:1.4rem;cursor:pointer}
+.pill{background:var(--gd);color:var(--g);border-radius:99px;padding:2px 12px;font-size:.8rem;font-weight:700;margin-inline-start:auto}
+.prog{display:flex;gap:4px;margin-bottom:20px;direction:ltr}.prog i{flex:1;height:5px;border-radius:9px;background:var(--line)}.prog i.on{background:var(--g)}
+.big{text-align:center;border:1px solid var(--line);border-radius:18px;padding:18px}.big b{font-size:2.4rem;display:block;direction:ltr}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chip{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:16px 4px;font:inherit;font-weight:700;cursor:pointer}
+.chip.on{border:2px solid var(--g);background:#041208}
+.sum{background:var(--card2);border-radius:16px;padding:16px;margin-top:16px}
+.sum div{display:flex;justify-content:space-between;padding:6px 0}.sum span{color:var(--mut)}
+.bal{position:relative;background:linear-gradient(135deg,#0d3b1e,#111);border:1px solid #1d5a33;border-radius:20px;padding:22px;margin:16px 0}.bal b{font-size:2.2rem;display:block}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.act{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 10px;text-align:center;cursor:pointer;font-weight:700;color:var(--ink);font:inherit;font-weight:700}
+.act:hover{border-color:var(--g)}.act i{display:block;font-style:normal;font-size:1.8rem;color:var(--g)}
+.err{color:var(--red);font-size:.85rem;min-height:1.2em;margin-top:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;color:var(--mut);font-size:.9rem}.chk input{width:20px;height:20px;margin-top:4px;accent-color:var(--g)}
+.offer{display:flex;justify-content:space-between;align-items:center}.offer b{font-size:1.3rem}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--g);color:#000;padding:10px 20px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--red);color:#fff}
+.note{font-size:.8rem;color:var(--mut);text-align:center;margin-top:18px}
+
+.menu{position:absolute;top:14px;left:14px;background:rgba(34,197,94,.18);border:1px solid #1d5a33;border-radius:99px;width:46px;height:34px;display:grid;place-items:center;cursor:pointer;color:var(--g)}.menu:hover{background:rgba(34,197,94,.3)}.btn.red{background:var(--red);color:#fff}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;opacity:0;transition:.25s}.ov.on{opacity:1}
+.drw{position:fixed;top:0;bottom:0;left:0;width:min(290px,80vw);background:var(--card);border-right:1px solid var(--line);z-index:51;padding:22px 16px;transform:translateX(-100%);transition:transform .28s ease}.drw.on{transform:none}
+.drw button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);font:inherit;font-weight:600;padding:14px 10px;border-radius:12px;cursor:pointer;text-align:right}.drw button:hover{background:var(--card2)}.drw i{color:var(--g);font-style:normal;width:22px}
+.dp{position:relative}.dpb{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.cal{display:none;position:absolute;z-index:20;top:110%;inset-inline:0;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.6)}.cal.on{display:block}
+.cal .hd{display:flex;gap:6px;align-items:center;margin-bottom:8px}.cal select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px;font:inherit;flex:1}
+.cal .nv{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:34px;height:34px;cursor:pointer}
+.cal .gr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal .gr span{font-size:.75rem;color:var(--mut)}
+.cal .d{background:none;border:0;color:var(--ink);border-radius:50%;aspect-ratio:1;cursor:pointer;font:inherit}.cal .d:hover{background:var(--gd)}.cal .d.on{background:var(--g);color:#000;font-weight:700}
+.row2{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.row2:last-child{border:0}.row2 span{color:var(--mut)}
+.av{width:70px;height:70px;border-radius:50%;background:var(--gd);color:var(--g);display:grid;place-items:center;font-size:1.8rem;font-weight:800;margin:0 auto 10px;border:2px solid var(--g)}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:8px}.lg b{display:block}.lg small{color:var(--mut)}
+.st{font-size:.75rem;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}.st.pending{background:#2b2200;color:#fbbf24}.st.ok{background:var(--gd);color:var(--g)}.st.bad{background:#2d0b0b;color:var(--red)}
+.mini{background:none;border:1px dashed var(--line);color:var(--mut);border-radius:8px;font:inherit;font-size:.7rem;padding:2px 8px;cursor:pointer;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast"></div>
+<script>
+/* ===== إعدادات يمكن تغييرها بسهولة ===== */
+const CFG={name:'جسور',max:1000,durations:[3,6,9,12,18,24],startBalance:5000};
+/* ===== التخزين المحلي (محاكاة فقط) ===== */
+const K='sim_db_v2';
+let db=JSON.parse(localStorage.getItem(K)||'null')||{users:[],session:null,offers:[
+ {id:1,by:'يوسف العلمي',amount:500,months:6,note:'سداد شهري مرن'},
+ {id:2,by:'ليلى الفاسي',amount:1000,months:12,note:''},
+ {id:3,by:'سمير الحداد',amount:250,months:3,note:'للحالات الطارئة'}]};
+const save=()=>localStorage.setItem(K,JSON.stringify(db));
+const $=s=>document.querySelector(s),app=$('#app');
+const dh=n=>Number(n).toLocaleString('en-US')+' درهم';
+const me=()=>db.users.find(u=>u.username==db.session);
+function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='show'+(bad?' bad':'');setTimeout(()=>e.className='',2200)}
+
+const MN=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+const todayS=()=>new Date().toISOString().slice(0,10);
+/* تقويم عصري مخصص لتاريخ الميلاد */
+function datePicker(){let now=new Date(),y=now.getFullYear()-25,m=0,sel='';const cal=$('#cal');
+ const draw=()=>{const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  cal.innerHTML=`<div class="hd"><button type="button" class="nv" id="pv">›</button><select id="sm">${MN.map((n,i)=>`<option value="${i}" ${i==m?'selected':''}>${n}</option>`)}</select><select id="sy">${Array.from({length:90},(_,i)=>now.getFullYear()-i).map(v=>`<option ${v==y?'selected':''}>${v}</option>`)}</select><button type="button" class="nv" id="nx2">‹</button></div>
+  <div class="gr">${['أح','إث','ثل','أر','خم','جم','سب'].map(d=>`<span>${d}</span>`).join('')}${'<i></i>'.repeat(first)}${Array.from({length:days},(_,i)=>{const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`;return `<button type="button" class="d ${iso==sel?'on':''}" data-d="${iso}" ${iso>todayS()?'disabled':''}>${i+1}</button>`}).join('')}</div>`;
+  $('#sm').onchange=e=>{m=+e.target.value;draw()};$('#sy').onchange=e=>{y=+e.target.value;draw()};
+  $('#pv').onclick=()=>{m--;if(m<0){m=11;y--}draw()};$('#nx2').onclick=()=>{m++;if(m>11){m=0;y++}draw()};
+  cal.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{sel=b.dataset.d;$('#dob').value=sel;const t=$('#dpt');t.textContent=sel.split('-').reverse().join(' / ');t.className='';cal.classList.remove('on')})};
+ $('#dpb').onclick=()=>{draw();cal.classList.toggle('on')}}
+const STL={pending:['قيد الانتظار','pending'],ok:['تم القبول','ok'],bad:['غير مقبول','bad'],done:['مكتمل','ok']};
+function addLog(u,type,amount,status,ref){db.log=db.log||[];db.log.unshift({user:u.username,type,amount,date:todayS(),status,ref});}
+const logHTML=u=>{const L=(db.log||[]).filter(l=>l.user==u.username);const T={lend:'إقراض',borrow:'اقتراض',topup:'شحن رصيد'};
+ return L.length?L.map(l=>`<div class="card lg"><div><b>${T[l.type]} · ${dh(l.amount)}</b><small>${l.date}</small></div><span class="st ${STL[l.status][1]}">${STL[l.status][0]}</span></div>`).join(''):'<div class="card mut">لا توجد عمليات بعد.</div>'};
+function bindSim(){document.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const[r,st]=b.dataset.sim.split(':'),l=db.log.find(x=>x.ref==r);l.status=st;const o=db.offers.find(x=>x.id==r);if(o)o.status=st;
+ if(st=='bad'){const u=me();u.balance+=l.amount;toast('رُفض العرض وأُعيد المبلغ لرصيدك',1)}else toast('تم قبول العرض');save();render()})}
+function drawer(){const ov=document.createElement('div');ov.className='ov';const dr=document.createElement('div');dr.className='drw';
+ dr.innerHTML=`<h2 style="margin-bottom:14px">${CFG.name}<span style="color:var(--g)">.</span></h2><button data-n="account"><i>◉</i>معلومات حسابي</button><button data-n="history"><i>≡</i>العمليات والسجل</button><button data-n="settings"><i>⚙</i>الإعدادات</button>`;
+ document.body.append(ov,dr);requestAnimationFrame(()=>{ov.classList.add('on');dr.classList.add('on')});
+ const close=(f)=>{ov.classList.remove('on');dr.classList.remove('on');setTimeout(()=>{ov.remove();dr.remove();f&&f()},250)};
+ ov.onclick=()=>close();dr.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>close(()=>go(b.dataset.n)))}
+function sure(msg,fn){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
+ o.innerHTML=`<div class="card" style="max-width:360px;width:100%;margin:0"><h2>تأكيد</h2><p class="mut" style="margin:8px 0 4px">${msg}</p><button class="btn red" id="sy">نعم، تسجيل الخروج</button><button class="btn ghost" id="sn">إلغاء</button></div>`;
+ document.body.append(o);o.querySelector('#sy').onclick=()=>{o.remove();fn()};o.querySelector('#sn').onclick=()=>o.remove()}
+
+/* ===== لوحة الإدارة ===== */
+let aTab='stats';
+function mdl(h){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
+ o.innerHTML=`<div class="card" style="max-width:380px;width:100%;margin:0">${h}<button class="btn ghost" id="mx">إغلاق</button></div>`;document.body.append(o);o.querySelector('#mx').onclick=()=>o.remove()}
+const stB=k=>`<span class="st ${STL[k][1]}">${STL[k][0]}</span>`;
+function adminLogin(){
+ if(!db.ac){/* أول استخدام: إنشاء بيانات دخول الإدارة */
+  app.innerHTML=head('إعداد حساب الإدارة')+`<form class="card" id="f"><p class="mut">هذه أول مرة تدخل فيها الإدارة. اختر اسم مستخدم وكلمة سر، وسيُطلبان منك عند كل دخول بعد ذلك.</p><label>اسم المستخدم</label><input name="u" required minlength="3" autocomplete="off"><label>كلمة السر</label><input name="p" type="password" required minlength="6"><label>تأكيد كلمة السر</label><input name="c" type="password" required minlength="6"><div class="err" id="e"></div><button class="btn">حفظ والدخول</button><p class="note">محاكاة فقط: تُحفظ البيانات في هذا المتصفح بلا تشفير.</p></form>`;
+  $('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('p')!=f.get('c'))return $('#e').textContent='كلمتا السر غير متطابقتين.';
+   db.ac={u:f.get('u'),p:f.get('p')};db.adm=true;save();toast('تم إنشاء حساب الإدارة');render()};return}
+ app.innerHTML=head('دخول الإدارة')+`<form class="card" id="f"><label>اسم المستخدم</label><input name="u" required autocomplete="off"><label>كلمة السر</label><input name="p" type="password" required><div class="err" id="e"></div><button class="btn">دخول</button></form>`;
+ $('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('u')==db.ac.u&&f.get('p')==db.ac.p){db.adm=true;save();render()}else $('#e').textContent='اسم المستخدم أو كلمة السر غير صحيحة.'}}
+function adminPanel(){const U=db.users,O=db.offers,T=db.topups||[],cnt=(a,k)=>a.filter(x=>(x.status||'pending')==k).length;
+ const tabs=[['stats','المؤشرات'],['users','المستخدمون'],['offers','العروض'],['topups','طلبات الشحن']];
+ app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="رجوع">→</button><h2>لوحة الإدارة</h2><button class="pill" id="al" style="border:0;cursor:pointer;color:var(--red);background:#2d0b0b">خروج</button></div>
+ <div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:16px">${tabs.map(([k,t])=>`<button class="chip ${k==aTab?'on':''}" style="padding:10px 16px;white-space:nowrap" data-t="${k}">${t}${k=='topups'&&cnt(T,'pending')?` (${cnt(T,'pending')})`:''}</button>`).join('')}</div><div id="ab"></div>`;
+ $('#al').onclick=()=>sure('هل أنت متأكد أنك تريد الخروج من لوحة الإدارة؟',()=>{db.adm=false;save();go('home')});
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{aTab=b.dataset.t;adminPanel()});
+ const ab=$('#ab');
+ if(aTab=='stats'){const k=[[U.length,'المستخدمون'],[dh(U.reduce((a,u)=>a+u.balance,0)),'إجمالي الأرصدة'],[cnt(O,'pending'),'عروض قيد الانتظار'],[cnt(O,'ok'),'عروض مقبولة'],[cnt(O,'bad'),'عروض غير مقبولة'],[cnt(T,'pending'),'طلبات شحن معلقة'],[dh(O.filter(o=>(o.status||'pending')!='bad').reduce((a,o)=>a+o.amount,0)),'إجمالي المبالغ المعروضة'],[dh(T.filter(t=>t.status=='ok').reduce((a,t)=>a+t.amount,0)),'إجمالي الشحن المعتمد']];
+  ab.innerHTML=`<div class="acts">${k.map(([v,l])=>`<div class="card" style="margin:0"><b style="font-size:1.3rem;color:var(--g)">${v}</b><div class="mut">${l}</div></div>`).join('')}</div>`}
+ if(aTab=='users'){ab.innerHTML=`<input id="q" placeholder="ابحث بالاسم أو اسم المستخدم" style="margin-bottom:12px"><div id="ul"></div>`;
+  const d=()=>{const q=$('#q').value.trim(),L=U.filter(u=>(u.first+' '+u.last+u.username).includes(q));
+   $('#ul').innerHTML=L.length?L.map(u=>`<div class="card lg"><div><b>${u.first} ${u.last}</b><small>@${u.username} · ${dh(u.balance)}</small></div><div><span class="st ${u.disabled?'bad':'ok'}">${u.disabled?'موقوف':'مفعل'}</span><br><button class="mini" data-i="${u.username}">التفاصيل</button> <button class="mini" data-s="${u.username}">${u.disabled?'تفعيل':'إيقاف'}</button></div></div>`).join(''):'<div class="card mut">لا يوجد مستخدمون.</div>';
+   document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const u=U.find(x=>x.username==b.dataset.i),r=(a,v)=>`<div class="row2"><span>${a}</span><b>${v||'—'}</b></div>`;mdl(`<h2>${u.first} ${u.last}</h2>${r('اسم المستخدم',u.username)}${r('البطاقة الوطنية',u.cin)}${r('تاريخ الميلاد',u.dob)}${r('الهاتف',u.phone)}${r('البريد',u.email)}${r('المدينة',u.city)}${r('الرصيد',dh(u.balance))}`)});
+   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const u=U.find(x=>x.username==b.dataset.s);u.disabled=!u.disabled;save();toast(u.disabled?'تم إيقاف الحساب':'تم تفعيل الحساب',u.disabled);d()})};
+  $('#q').oninput=d;d()}
+ if(aTab=='offers'){ab.innerHTML=O.length?O.map(o=>{const k=o.status||'pending';return `<div class="card"><div class="lg"><b>${dh(o.amount)} · ${o.months} أشهر</b>${stB(k)}</div><p class="mut">المقرض: ${o.by}</p>${k=='pending'?`<div class="acts" style="gap:8px"><button class="btn" style="margin:0" data-a="${o.id}:ok">قبول</button><button class="btn red" style="margin:0" data-a="${o.id}:bad">رفض</button></div>`:''}</div>`}).join(''):'<div class="card mut">لا توجد عروض.</div>';
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const[id,st]=b.dataset.a.split(':');sure2(st=='ok'?'قبول هذا العرض؟':'رفض العرض؟ سيُعاد المبلغ إلى رصيد المقرض.',st=='ok'?'نعم، قبول':'نعم، رفض',st=='bad',()=>{
+   const o=O.find(x=>x.id==id);o.status=st;const l=(db.log||[]).find(x=>x.ref==id&&x.type=='lend');if(l)l.status=st;
+   if(st=='bad'&&o.owner){const u=U.find(x=>x.username==o.owner);if(u)u.balance+=o.amount}save();toast(st=='ok'?'تم قبول العرض':'تم رفض العرض',st=='bad');adminPanel()})})}
+ if(aTab=='topups'){ab.innerHTML=T.length?T.map(t=>{const u=U.find(x=>x.username==t.user)||{first:t.user,last:''};return `<div class="card"><div class="lg"><div><b>${dh(t.amount)}</b><small>${u.first} ${u.last} · ${t.date}</small></div>${stB(t.status)}</div>${t.status=='pending'?`<div class="acts" style="gap:8px;margin-top:10px"><button class="btn" style="margin:0" data-p="${t.id}:ok">اعتماد</button><button class="btn red" style="margin:0" data-p="${t.id}:bad">رفض</button></div>`:''}</div>`}).join(''):'<div class="card mut">لا توجد طلبات شحن.</div>';
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const[id,st]=b.dataset.p.split(':');sure2(st=='ok'?'اعتماد الشحن وإضافة المبلغ للرصيد؟':'رفض طلب الشحن؟',st=='ok'?'نعم، اعتماد':'نعم، رفض',st=='bad',()=>{
+   const t=T.find(x=>x.id==id);t.status=st;const l=db.log.find(x=>x.ref==id&&x.type=='topup');if(l)l.status=st=='ok'?'done':'bad';
+   if(st=='ok'){const u=U.find(x=>x.username==t.user);if(u)u.balance+=t.amount}save();toast(st=='ok'?'تم اعتماد الشحن':'تم رفض الطلب',st=='bad');adminPanel()})})}}
+function sure2(msg,yes,red,fn){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
+ o.innerHTML=`<div class="card" style="max-width:360px;width:100%;margin:0"><h2>تأكيد</h2><p class="mut" style="margin:8px 0 4px">${msg}</p><button class="btn ${red?'red':''}" id="sy">${yes}</button><button class="btn ghost" id="sn">إلغاء</button></div>`;
+ document.body.append(o);o.querySelector('#sy').onclick=()=>{o.remove();fn()};o.querySelector('#sn').onclick=()=>o.remove()}
+const head=(t,back)=>`<div class="top"><button class="back" id="bk" aria-label="رجوع">→</button><h2>${t}</h2></div>`;
+const go=v=>{view=v;render()};let view=db.session?'space':'home',draft;
+
+function render(){V[view]();const b=$('#bk');if(b)b.onclick=()=>go(back[view]||'home')}
+const back={account:'space',history:'space',settings:'space',editinfo:'settings',topup:'settings',login:'home',signup:'home',admin:'home',create:'space',review:'create',explore:'space'};
+const V={
+ /* 1) الصفحة الرئيسية */
+ home(){app.innerHTML=`<div class="admin" id="adm"><div><b>الإدارة</b><span class="mut">دخول مدير المنصة</span></div><span>←</span></div>
+  <div class="logo">${CFG.name}<span>.</span></div><p class="mut">إقراض واقتراض بين الأفراد بمبالغ صغيرة وبشروط واضحة.</p>
+  <div style="margin-top:34px"><button class="btn" id="li">تسجيل الدخول</button><button class="btn ghost" id="su">إنشاء حساب</button></div>
+  <p class="note">نسخة محاكاة: لا توجد أموال حقيقية.</p>`;
+  $('#adm').onclick=()=>go('admin');$('#li').onclick=()=>go('login');$('#su').onclick=()=>go('signup')},
+ admin(){if(!db.ac)db.adm=false;db.adm?adminPanel():adminLogin()},
+ /* 2) تسجيل الدخول */
+ login(){app.innerHTML=head('تسجيل الدخول')+`<form class="card" id="f"><label>اسم المستخدم</label><input name="u" required autocomplete="username"><label>كلمة السر</label><input name="p" type="password" required><div class="err" id="e"></div><button class="btn">دخول</button></form>`;
+  $('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),u=db.users.find(x=>x.username==f.get('u')&&x.pw==f.get('p'));
+   if(!u)return $('#e').textContent='اسم المستخدم أو كلمة السر غير صحيحة.';if(u.disabled)return $('#e').textContent='حسابك موقوف. تواصل مع الإدارة.';db.session=u.username;save();go('space')}},
+ /* 3) إنشاء حساب */
+ signup(){app.innerHTML=head('إنشاء حساب')+`<form class="card" id="f"><label>الاسم</label><input name="first" required><label>النسب</label><input name="last" required>
+  <label>رقم البطاقة الوطنية</label><input name="cin" required pattern="[A-Za-z]{1,2}[0-9]{4,8}" placeholder="مثال تجريبي: AB123456" style="direction:ltr;text-align:right"><label>تاريخ الميلاد</label><div class="dp"><input type="hidden" name="dob" id="dob"><button type="button" class="dpb" id="dpb"><span id="dpt" class="mut">اختر التاريخ</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></button><div class="cal" id="cal"></div></div><label>رقم الهاتف</label><input name="phone" required pattern="0[5-7][0-9]{8}" placeholder="0612345678">
+  <label>البريد الإلكتروني</label><input name="email" type="email" required><label>المدينة</label><input name="city" required>
+  <label>اسم المستخدم</label><input name="username" required minlength="3"><label>كلمة السر</label><input name="pw" type="password" required minlength="6">
+  <label class="chk" style="margin-top:14px"><input type="checkbox" id="terms"><span>أوافق على الأحكام والشروط</span></label>
+  <div class="err" id="e"></div><button class="btn" id="go" disabled>إنشاء الحساب</button></form><p class="note">لا تدخل بيانات هوية حقيقية في هذه المحاكاة.</p>`;
+  $('#terms').onchange=e=>$('#go').disabled=!e.target.checked;datePicker();
+  $('#f').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+   if(!f.dob)return $('#e').textContent='اختر تاريخ الميلاد.';
+   if(db.users.some(x=>x.username==f.username))return $('#e').textContent='اسم المستخدم مستعمل، اختر اسماً آخر.';
+   db.users.push({...f,balance:CFG.startBalance});db.session=f.username;save();toast('تم إنشاء حسابك');go('space')}},
+ /* 4) مساحة المستخدم */
+ space(){const u=me();if(!u){db.session=null;return go('home')}
+  app.innerHTML=`<div class="top"><div><span class="mut">مرحباً</span><h1>${u.first} ${u.last}</h1></div></div>
+  <div class="bal"><button class="menu" id="mn" aria-label="القائمة"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mut">الرصيد الإجمالي</span><b>${dh(u.balance)}</b></div>
+  <div class="acts"><button class="act" id="c"><i>＋</i>إنشاء عرض</button><button class="act" id="x"><i>⌕</i>استكشاف العروض</button></div>
+  <h2 style="margin:22px 0 10px">سجل العمليات</h2>${logHTML(u)}`;
+  $('#mn').onclick=drawer;$('#c').onclick=()=>{draft={amount:CFG.max,months:6,note:''};go('create')};$('#x').onclick=()=>go('explore');bindSim()},
+ account(){const u=me(),r=(a,b)=>`<div class="row2"><span>${a}</span><b>${b||'—'}</b></div>`;
+  app.innerHTML=head('معلومات حسابي')+`<div class="card"><div class="av">${u.first[0]}</div><h2 style="text-align:center;margin-bottom:10px">${u.first} ${u.last}</h2>${r('اسم المستخدم',u.username)}${r('رقم البطاقة الوطنية',u.cin)}${r('تاريخ الميلاد',u.dob)}${r('الهاتف',u.phone)}${r('البريد',u.email)}${r('المدينة',u.city)}${r('الرصيد',dh(u.balance))}</div>`},
+ history(){app.innerHTML=head('العمليات والسجل')+'<div class="card mut">هذا القسم سنناقشه ونطوره لاحقاً.</div>'},
+ settings(){app.innerHTML=head('الإعدادات')+`<button class="btn ghost" id="e1">تعديل معلومات الحساب</button><button class="btn" id="e2">شحن الرصيد</button><button class="btn ghost" disabled>المزيد قريباً</button><button class="btn red" id="lo" style="margin-top:24px">تسجيل الخروج</button>`;
+  $('#e1').onclick=()=>go('editinfo');$('#e2').onclick=()=>go('topup');$('#lo').onclick=()=>sure('هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟',()=>{db.session=null;save();toast('تم تسجيل الخروج');go('home')})},
+ editinfo(){const u=me();app.innerHTML=head('تعديل معلومات الحساب')+`<form class="card" id="f">${[['first','الاسم'],['last','النسب'],['phone','الهاتف'],['email','البريد'],['city','المدينة']].map(([k,l])=>`<label>${l}</label><input name="${k}" value="${u[k]}" required>`).join('')}<button class="btn">حفظ التعديلات</button></form>`;
+  $('#f').onsubmit=e=>{e.preventDefault();Object.assign(u,Object.fromEntries(new FormData(e.target)));save();toast('تم حفظ التعديلات');go('settings')}},
+ topup(){app.innerHTML=head('شحن الرصيد')+`<div class="card"><p class="mut">طلب شحن تجريبي: يُضاف المبلغ بعد اعتماد الإدارة، ولا تُسحب أموال حقيقية.</p><label>المبلغ (درهم)</label><input id="ta" type="number" min="10" max="10000" value="100"><div class="chips" style="margin-top:12px">${[100,200,500].map(v=>`<button class="chip" data-v="${v}">${v}</button>`).join('')}</div><div class="err" id="e"></div><button class="btn" id="tp">إرسال طلب الشحن</button></div>`;
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>$('#ta').value=b.dataset.v);
+  $('#tp').onclick=()=>{const a=+$('#ta').value;if(!(a>=10&&a<=10000))return $('#e').textContent='أدخل مبلغاً بين 10 و10,000 درهم.';const u=me();const id=Date.now();db.topups=db.topups||[];db.topups.unshift({id,user:u.username,amount:a,date:todayS(),status:'pending'});addLog(u,'topup',a,'pending',id);save();toast('أُرسل طلب الشحن إلى الإدارة');go('space')}},
+ /* 5) إنشاء عرض: الخطوة 1 */
+ create(){const d=draft;app.innerHTML=head('إنشاء عرض إقراض')+`<span class="pill" style="float:left;margin-top:-46px">خطوة 1 من 2</span><div class="prog"><i class="on"></i><i></i></div>
+  <h2>كم تريد إقراضه؟</h2><p class="mut">أدخل المبلغ الذي ترغب في تقديمه للمقترض.</p>
+  <div class="big"><b id="bg"></b><span class="mut">الحد الأقصى ${CFG.max.toLocaleString('en-US')} درهم</span></div><p class="mut" style="margin:8px 0">المبلغ بالدرهم المغربي (MAD)</p>
+  <label>المبلغ (درهم)</label><input id="am" type="number" min="1" max="${CFG.max}" value="${d.amount}"><div class="err" id="e"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h2>اختر مدة الإقراض</h2><p class="mut" style="margin-bottom:10px">أنت من يحدد المدة التي تريد استرجاع أموالك بعدها.</p>
+  <div class="chips">${CFG.durations.map(m=>`<button class="chip ${m==d.months?'on':''}" data-m="${m}">${m} أشهر</button>`).join('')}</div>
+  <h2 style="margin-top:20px">تفاصيل إضافية</h2><label>ملاحظة للمقترض (اختياري)</label><textarea id="nt" rows="3" placeholder="أضف أي معلومات أو شروط توضيحية...">${d.note}</textarea>
+  <div class="sum"><b>ملخص العرض</b><div><span>مبلغ الإقراض</span><b id="s1"></b></div><div><span>المدة</span><b id="s2"></b></div></div><button class="btn" id="nx">التالي</button>`;
+  const upd=()=>{const a=+$('#am').value||0;d.amount=a;$('#bg').textContent=a.toLocaleString('en-US')+' DH';$('#s1').textContent=dh(a);$('#s2').textContent=d.months+' أشهر';
+   const u=me(),bad=a<1?'أدخل مبلغاً صحيحاً.':a>CFG.max?`الحد الأقصى ${CFG.max} درهم للعملية الواحدة.`:a>u.balance?'رصيدك لا يكفي لهذا المبلغ.':'';$('#e').textContent=bad;$('#nx').disabled=!!bad};
+  $('#am').oninput=upd;$('#nt').oninput=e=>d.note=e.target.value;
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{d.months=+c.dataset.m;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==c));upd()});
+  $('#nx').onclick=()=>go('review');upd()},
+ /* 5) الخطوة 2: المراجعة والنشر */
+ review(){const d=draft;app.innerHTML=head('مراجعة العرض')+`<span class="pill" style="float:left;margin-top:-46px">خطوة 2 من 2</span><div class="prog"><i class="on"></i><i class="on"></i></div>
+  <div class="card"><h2>تأكيد النشر</h2><div class="sum"><div><span>مبلغ الإقراض</span><b>${dh(d.amount)}</b></div><div><span>المدة</span><b>${d.months} أشهر</b></div><div><span>الملاحظة</span><b>${d.note||'—'}</b></div></div>
+  <p class="mut" style="margin-top:12px">سيُحجز المبلغ من رصيدك التجريبي إلى حين قبول العرض أو إلغائه.</p></div><button class="btn" id="pub">نشر العرض</button><button class="btn ghost" id="ed">تعديل</button>`;
+  $('#ed').onclick=()=>go('create');
+  $('#pub').onclick=()=>{const u=me(),id=Date.now();u.balance-=d.amount;db.offers.unshift({id,owner:u.username,by:u.first+' '+u.last,amount:d.amount,months:d.months,note:d.note,status:'pending'});addLog(u,'lend',d.amount,'pending',id);save();toast('تم نشر العرض');go('space')}},
+ /* استكشاف العروض */
+ explore(){const me_=me(),list=db.offers.filter(o=>o.owner!=me_.username&&(!o.status||o.status=='pending'));app.innerHTML=head('استكشاف العروض')+(list.length?list.map(o=>`<div class="card"><div class="offer"><b>${dh(o.amount)}</b><span class="pill">${o.months} أشهر</span></div><p class="mut">المقرض: ${o.by}</p>${o.note?`<p>${o.note}</p>`:''}<button class="btn ghost" data-o="${o.id}">طلب القرض</button></div>`).join(''):'<div class="card mut">لا توجد عروض الآن.</div>');
+  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>toast('طلب القرض سيُفعَّل في المرحلة القادمة'))}
+};
+render();
+</script>
+</body>
+</html>
